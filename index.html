@@ -123,6 +123,15 @@ th{color:var(--mut);font-weight:500}
       <datalist id="nameList"></datalist>
       <p class="note" id="nameNote">이미 신청한 이름을 입력하면 저장된 내용을 불러와 수정할 수 있어요.</p>
 
+      <label class="opt" style="margin-top:12px;display:block"><input type="checkbox" id="hasComp"><span>동반인 있어요 (아이·가족·친구)</span></label>
+      <div id="compBox" class="hide">
+        <div class="row" style="margin-top:10px">
+          <div><label class="f" style="margin-top:0" for="comp">동반 인원 (본인 제외)</label><select id="comp"><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option><option value="6">6명</option></select></div>
+          <div><label class="f" style="margin-top:0" for="compNote">누구와 오나요?</label><input type="text" id="compNote" maxlength="20" placeholder="예: 자녀 1, 배우자"></div>
+        </div>
+        <p class="note">본인 포함 총 인원으로 집계돼요. 같은 일정·교통편·숙소·프로그램으로 함께 계산해요.</p>
+      </div>
+
       <label class="f">참여 일정</label>
       <div class="opts" id="plans"></div>
 
@@ -231,11 +240,13 @@ try{const h=location.hash.slice(1);if(TRIPS.some(t=>t.id===h))cur=h}catch(e){}
 const trip=()=>TRIPS.find(t=>t.id===cur);
 const mine=a=>a.filter(x=>x.trip===cur);
 const planOf=id=>PLANS.find(p=>p.id===id);
+const hc=s=>1+(+s.comp||0), N=a=>a.reduce((n,s)=>n+hc(s),0);
+const lab=s=>s.name+((+s.comp||0)?` +${+s.comp}`:'');
 const progs=()=>BASEP.concat(mine(P).map(p=>({id:p.id,t:p.name})));
 const status=(t,err)=>{$('status').innerHTML=t?`<div class="banner" style="${err?'color:var(--acc)':''}">${t}</div>`:''};
 
 function renderTabs(){
-  $('tabs').innerHTML=TRIPS.map(t=>{const c=S.filter(s=>s.trip===t.id).length;
+  $('tabs').innerHTML=TRIPS.map(t=>{const c=N(S.filter(s=>s.trip===t.id));
     return `<button role="tab" data-t="${t.id}" aria-selected="${t.id===cur}"><b>${t.n} · ${day(t,0)}–${day(t,1)}</b><span>신청 ${c}명</span></button>`}).join('');
 }
 function renderStatic(){
@@ -258,7 +269,7 @@ function renderDyn(){
   const me=$('name').value.trim();
   const drivers=mine(S).filter(s=>s.transport==='car'&&s.name!==me&&(+s.seats||0)>0);
   const dv=$('driver').value;
-  $('driver').innerHTML=`<option value="">아직 미정</option>`+drivers.map(d=>{const used=mine(S).filter(s=>s.carpoolWith===d.name&&s.name!==me).length;
+  $('driver').innerHTML=`<option value="">아직 미정</option>`+drivers.map(d=>{const used=N(mine(S).filter(s=>s.carpoolWith===d.name&&s.name!==me));
     return `<option value="${esc(d.name)}">${esc(d.name)} 차 · 남은 자리 ${Math.max(0,d.seats-used)}/${d.seats}${d.from?' · '+esc(d.from)+' 출발':''}</option>`}).join('');
   $('driver').value=[...$('driver').options].some(o=>o.value===dv)?dv:'';
   const plan=planOf(document.querySelector('input[name=plan]:checked')?.value);
@@ -272,21 +283,21 @@ function renderDyn(){
 }
 function renderSide(){
   const t=trip(), ss=mine(S);
-  const stay=ss.filter(s=>(planOf(s.plan)?.nights||[]).length).length;
+  const stay=N(ss.filter(s=>(planOf(s.plan)?.nights||[]).length)), tot=N(ss);
   const cars=ss.filter(s=>s.transport==='car').length;
-  $('stats').innerHTML=`<div><b>${ss.length}</b><span>신청</span></div><div><b>${stay}</b><span>숙박</span></div><div><b>${ss.length-stay}</b><span>당일치기</span></div><div><b>${cars}</b><span>자차</span></div>`;
-  const ps=progs(), max=Math.max(1,ss.length);
+  $('stats').innerHTML=`<div><b>${tot}</b><span>총 인원</span></div><div><b>${stay}</b><span>숙박</span></div><div><b>${tot-stay}</b><span>당일치기</span></div><div><b>${cars}</b><span>자차</span></div>`;
+  const ps=progs(), max=Math.max(1,tot);
   $('progList').innerHTML=ps.map(p=>{const who=ss.filter(s=>(s.programs||[]).includes(p.id));
-    return `<div class="prog"><h3><span>${esc(p.t)}</span><em>${who.length}명</em></h3><div class="bar"><i style="width:${who.length/max*100}%"></i></div><div class="names">${who.length?who.map(w=>`<span>${esc(w.name)}</span>`).join(''):'<span class="empty" style="border:0;background:none">아직 없음</span>'}</div></div>`}).join('');
+    return `<div class="prog"><h3><span>${esc(p.t)}</span><em>${N(who)}명</em></h3><div class="bar"><i style="width:${N(who)/max*100}%"></i></div><div class="names">${who.length?who.map(w=>`<span>${esc(lab(w))}</span>`).join(''):'<span class="empty" style="border:0;background:none">아직 없음</span>'}</div></div>`}).join('');
   const ls=mine(L);
   $('lodList').innerHTML=ls.length?ls.map(l=>{
     const who=ss.filter(s=>Object.values(s.stay||{}).includes(l.id));
-    return `<div class="lod"><div class="top"><div><h3>${esc(l.place)}</h3><p>${(l.nights||[]).map(n=>day(t,NIGHT[n])+' 밤').join(', ')} · 예약 ${esc(l.booker)} · ${who.length}/${+l.cap||'?'}명</p>${l.memo?`<p>${esc(l.memo)}</p>`:''}</div><button class="btn sec sm" data-dl="${esc(l.id)}">삭제</button></div><div class="names">${who.map(w=>`<span>${esc(w.name)}</span>`).join('')}</div></div>`}).join(''):'<p class="empty">아직 등록된 숙소가 없어요.</p>';
+    return `<div class="lod"><div class="top"><div><h3>${esc(l.place)}</h3><p>${(l.nights||[]).map(n=>day(t,NIGHT[n])+' 밤').join(', ')} · 예약 ${esc(l.booker)} · ${N(who)}/${+l.cap||'?'}명</p>${l.memo?`<p>${esc(l.memo)}</p>`:''}</div><button class="btn sec sm" data-dl="${esc(l.id)}">삭제</button></div><div class="names">${who.map(w=>`<span>${esc(lab(w))}</span>`).join('')}</div></div>`}).join(''):'<p class="empty">아직 등록된 숙소가 없어요.</p>';
   const lname=id=>ls.find(l=>l.id===id)?.place;
   $('people').innerHTML=ss.length?`<table class="stack"><thead><tr><th>이름</th><th>일정</th><th>교통</th><th>숙소</th></tr></thead><tbody>${ss.sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(s=>{
     const tr=s.transport==='car'?`자차${s.seats?` (+${s.seats}석)`:''}`:s.transport==='pool'?`카풀${s.carpoolWith?' · '+esc(s.carpoolWith)+' 차':''}`:s.transport==='public'?'대중교통':'';
     const st=Object.values(s.stay||{}).map(lname).filter(Boolean);
-    return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(planOf(s.plan)?.t||'')}</td><td>${tr}</td><td>${esc([...new Set(st)].join(', '))}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">아직 신청한 사람이 없어요. 첫 번째로 신청해 주세요!</p>';
+    return `<tr><td><b>${esc(s.name)}</b>${(+s.comp||0)?` <span class="note">+${+s.comp}${s.compNote?' ('+esc(s.compNote)+')':''}</span>`:''}</td><td>${esc(planOf(s.plan)?.t||'')}</td><td>${tr}</td><td>${esc([...new Set(st)].join(', '))}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">아직 신청한 사람이 없어요. 첫 번째로 신청해 주세요!</p>';
 }
 function renderAll(){renderTabs();renderProgs();renderDyn();renderSide();$('nameList').innerHTML=mine(S).map(s=>`<option value="${esc(s.name)}">`).join('')}
 
@@ -297,7 +308,7 @@ function fill(s){
   $('nameNote').textContent=s?'저장된 신청을 불러왔어요. 고친 뒤 [수정 저장]을 눌러 주세요.':'이미 신청한 이름을 입력하면 저장된 내용을 불러와 수정할 수 있어요.';
   document.querySelectorAll('input[name=plan]').forEach(i=>i.checked=s?i.value===s.plan:false);
   document.querySelectorAll('input[name=tr]').forEach(i=>i.checked=s?i.value===s.transport:false);
-  $('seats').value=s?.seats??0;$('from').value=s?.from||'';$('memo').value=s?.memo||'';
+  $('seats').value=s?.seats??0;$('hasComp').checked=!!(+s?.comp);$('compBox').classList.toggle('hide',!(+s?.comp));$('comp').value=String(Math.min(6,Math.max(1,+s?.comp||1)));$('compNote').value=s?.compNote||'';$('from').value=s?.from||'';$('memo').value=s?.memo||'';
   renderProgs();
   document.querySelectorAll('input[name=pg]').forEach(i=>i.checked=!!s&&(s.programs||[]).includes(i.value));
   renderDyn();
@@ -314,7 +325,7 @@ const msg=(id,t,err)=>{$(id).textContent=t;$(id).classList.toggle('err',!!err)};
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;cur=b.dataset.t;try{location.hash=cur}catch(_){}
   editId=null;renderStatic();renderAll();checkName();if(!editId)fill(null);msg('msg','')});
-$('form').addEventListener('change',e=>{if(e.target.name==='plan'||e.target.name==='tr')renderDyn()});
+$('form').addEventListener('change',e=>{if(e.target.name==='plan'||e.target.name==='tr')renderDyn();if(e.target.id==='hasComp')$('compBox').classList.toggle('hide',!e.target.checked)});
 $('name').addEventListener('input',checkName);
 $('name').addEventListener('change',()=>{checkName();try{localStorage.setItem('yonski_name',$('name').value.trim())}catch(e){}});
 $('addProg').addEventListener('click',async()=>{
@@ -341,12 +352,15 @@ $('form').addEventListener('submit',async e=>{
     from:transport==='car'?$('from').value.trim():'',
     carpoolWith:transport==='pool'?$('driver').value:'',
     stay,programs:[...document.querySelectorAll('input[name=pg]:checked')].map(i=>i.value),
+    comp:$('hasComp').checked?Math.max(1,Math.min(6,+$('comp').value||1)):0,
+    compNote:$('hasComp').checked?$('compNote').value.trim():'',
     memo:$('memo').value.trim(),at:Date.now()};
+  if(!doc.comp){delete doc.comp;delete doc.compNote}
   const id=editId||nid('s');
   $('save').disabled=true;
   try{await db.doc('signups/'+id).set(doc);editId=id;S=S.filter(s=>s.id!==id).concat({id,...doc});fill(S.find(s=>s.id===id));renderAll();
     try{localStorage.setItem('yonski_name',name)}catch(_){}
-    msg('msg',`${name}님 ${trip().n} 신청이 저장됐어요.`)}
+    msg('msg',`${name}님${doc.comp?` 외 ${doc.comp}명`:''} ${trip().n} 신청이 저장됐어요.`)}
   catch(err){msg('msg','저장하지 못했어요: '+(err.message||err),1)}
   $('save').disabled=false;
 });

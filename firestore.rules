@@ -14,7 +14,9 @@ service cloud.firestore {
         && request.resource.data.transport in ['car', 'public', 'pool']
         && str(request.resource.data.memo, 200)
         && request.resource.data.programs is list && request.resource.data.programs.size() <= 30
-        && request.resource.data.keys().hasOnly(['trip','name','plan','transport','seats','from','carpoolWith','stay','programs','memo','at']);
+        && request.resource.data.keys().hasOnly(['trip','name','plan','transport','seats','from','carpoolWith','stay','programs','memo','at','comp','compNote'])
+        && (!('comp' in request.resource.data) || (request.resource.data.comp is int && request.resource.data.comp >= 0 && request.resource.data.comp <= 9))
+        && (!('compNote' in request.resource.data) || str(request.resource.data.compNote, 20));
     }
     match /lodgings/{id} {
       allow read: if true;
