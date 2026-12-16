@@ -73,6 +73,28 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 .banner{background:var(--onbg);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:15px}
 #status{max-width:1240px;margin:12px auto 0;padding:0 20px}
+@media(max-width:600px){
+  .hin{padding:20px 14px 0}
+  header h1{font-size:30px}
+  header p{font-size:14px}
+  .go{margin-top:0;padding:8px 14px;font-size:15px}
+  .tabs{flex-direction:column;gap:6px;margin-top:14px}
+  .tabs button{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px}
+  .tabs button b{font-size:17px;white-space:nowrap}
+  .tabs button span{white-space:nowrap}
+  header svg{height:70px;margin-top:-20px}
+  #status{padding:0 12px}
+  main{padding:16px 12px 48px;gap:14px}
+  section{padding:16px 14px;border-radius:14px}
+  section h2{font-size:21px}
+  .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+  .stat b{font-size:28px}
+  .days{grid-template-columns:minmax(0,1fr);gap:8px}
+  .dcol{padding:10px 12px}
+  .grp h3{font-size:17px}
+  .matrix{font-size:14px}
+  .matrix th,.matrix td{padding:7px 4px}
+}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
