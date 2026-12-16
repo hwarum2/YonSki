@@ -47,6 +47,14 @@ section h2{font-size:24px;margin-bottom:4px}
 .dcol h3{font-size:18px;display:flex;justify-content:space-between;gap:6px}
 .dcol h3 em{font-style:normal;color:var(--acc)}
 .dcol .n{font-size:13px;color:var(--mut);margin:2px 0 6px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:4px}
+.split>div{padding:0 10px}
+.split>div:first-child{padding-left:0;border-right:1px solid var(--line)}
+.split>div:last-child{padding-right:0}
+.split h4{margin:0;font-size:13px;font-weight:700;color:var(--mut)}
+.split h4 em{font-style:normal;color:var(--on)}
+.split .names{margin-top:4px}
+.split .empty{margin:4px 0 0}
 .grp{border-top:1px solid var(--line);padding:12px 0}
 .grp:first-of-type{border-top:0;padding-top:4px}
 .grp h3{font-size:18px;display:flex;justify-content:space-between;gap:8px}
@@ -209,9 +217,11 @@ function renderTrip(t){
   const dayCols=[-1,0,1,2].map(off=>{
     const who=ss.filter(s=>(planOf(s.plan)?.days||[]).includes(off));
     const nightKey=Object.keys(NIGHT).find(k=>NIGHT[k]===off);
+    const dayOnly=who.filter(s=>!(planOf(s.plan)?.nights||[]).length), stayers=who.filter(s=>(planOf(s.plan)?.nights||[]).length);
     const sleep=nightKey?ss.filter(s=>(planOf(s.plan)?.nights||[]).includes(nightKey)).length:0;
     return `<div class="dcol ${off===0||off===1?'base':''}"><h3><span>${day(t,off)}</span><em>${who.length}명</em></h3>
-      <p class="n">${nightKey?`그날 밤 숙박 ${sleep}명`:'숙박 없음'}</p>${chips(who)}</div>`}).join('');
+      <p class="n">${nightKey?`그날 밤 숙박 ${sleep}명`:'숙박 없음'}</p>
+      ${who.length?`<div class="split">${[['당일치기',dayOnly],['숙박',stayers]].map(([lb,arr])=>`<div><h4>${lb} <em>${arr.length}</em></h4>${arr.length?chips(arr):'<p class="empty">없음</p>'}</div>`).join('')}</div>`:'<p class="empty">아직 없음</p>'}</div>`}).join('');
   // 일정 유형
   const planRows=PLANS.map(p=>{const who=ss.filter(s=>s.plan===p.id);
     return `<div class="grp"><h3><span>${p.t}</span><em>${who.length}명</em></h3><p>${p.days.map(o=>day(t,o)).join(' → ')}</p>${bar(who.length,ss.length)}${chips(who)}</div>`}).join('');
