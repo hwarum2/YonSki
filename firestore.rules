@@ -10,7 +10,7 @@ service cloud.firestore {
       allow delete: if true;
       allow create, update: if okTrip(request.resource.data)
         && str(request.resource.data.name, 20) && request.resource.data.name.size() > 0
-        && request.resource.data.plan in ['sat', 'sun', 'n1', 'n2f', 'n2m']
+        && request.resource.data.plan in ['sat', 'sun', 'n1f', 'n1', 'n1m', 'n2f', 'n2m']
         && request.resource.data.transport in ['car', 'public', 'pool']
         && str(request.resource.data.memo, 200)
         && request.resource.data.programs is list && request.resource.data.programs.size() <= 30

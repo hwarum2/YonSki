@@ -224,7 +224,9 @@ const TRIPS=[
 const PLANS=[
   {id:'sat',t:'토요일 당일',days:[0],nights:[]},
   {id:'sun',t:'일요일 당일',days:[1],nights:[]},
+  {id:'n1f',t:'1박 (금→토)',days:[-1,0],nights:['fri']},
   {id:'n1',t:'1박 (토→일)',days:[0,1],nights:['sat']},
+  {id:'n1m',t:'1박 (일→월)',days:[1,2],nights:['sun']},
   {id:'n2f',t:'2박 (금→일)',days:[-1,0,1],nights:['fri','sat']},
   {id:'n2m',t:'2박 (토→월)',days:[0,1,2],nights:['sat','sun']}];
 const NIGHT={fri:-1,sat:0,sun:1};
