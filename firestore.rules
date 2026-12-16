@@ -1,0 +1,35 @@
+rules_version = '2';
+// YonSki 참여신청용 규칙: 누구나 읽고 쓸 수 있지만, 정해진 모양의 데이터만 받습니다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function okTrip(d) { return d.trip in ['t1', 't2', 't3']; }
+    function str(v, n) { return v is string && v.size() <= n; }
+
+    match /signups/{id} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if okTrip(request.resource.data)
+        && str(request.resource.data.name, 20) && request.resource.data.name.size() > 0
+        && request.resource.data.plan in ['sat', 'sun', 'n1', 'n2f', 'n2m']
+        && request.resource.data.transport in ['car', 'public', 'pool']
+        && str(request.resource.data.memo, 200)
+        && request.resource.data.programs is list && request.resource.data.programs.size() <= 30
+        && request.resource.data.keys().hasOnly(['trip','name','plan','transport','seats','from','carpoolWith','stay','programs','memo','at']);
+    }
+    match /lodgings/{id} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if okTrip(request.resource.data)
+        && str(request.resource.data.place, 40) && str(request.resource.data.booker, 20)
+        && str(request.resource.data.memo, 80)
+        && request.resource.data.keys().hasOnly(['trip','nights','place','booker','cap','memo','at']);
+    }
+    match /programs/{id} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if okTrip(request.resource.data)
+        && str(request.resource.data.name, 30) && request.resource.data.name.size() > 0
+        && request.resource.data.keys().hasOnly(['trip','name','by','at']);
+    }
+  }
+}
