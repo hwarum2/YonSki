@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YonSki 참여 현황</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#081a2e);--ink:light-dark(#0b1f33,#e8f0f8);--mut:light-dark(#4d6176,#9fb3c8);
+--blue:#0d3b66;--card:light-dark(#f2f6fa,#0f2740);--line:light-dark(#d5e0ea,#21405f);
+--acc:light-dark(#e63a2e,#ff5a4e);--on:light-dark(#0d3b66,#7fb6ea);--onbg:light-dark(#e2edf8,#16385c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Sans KR",sans-serif;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin:0}
+a{color:var(--on)}
+header{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.hin{max-width:1240px;margin:auto;padding:28px 20px 0;position:relative;z-index:1}
+.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(32px,6vw,50px)}
+header p{margin:6px 0 0;color:#cfe0f1}
+.go{display:inline-block;background:#fff;color:var(--blue);font-weight:800;text-decoration:none;border-radius:10px;padding:10px 16px;min-height:44px;margin-top:6px}
+.go:hover{background:#e2edf8}
+header svg{display:block;width:100%;height:110px;margin-top:-30px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tabs button{flex:1 1 150px;background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 14px;text-align:left;font:inherit;cursor:pointer;min-height:44px}
+.tabs button b{display:block;font-weight:800;font-size:20px}
+.tabs button span{font-size:13px;color:#cfe0f1}
+.tabs button[aria-selected=true]{background:#fff;color:var(--blue);border-color:#fff}
+.tabs button[aria-selected=true] span{color:#4d6176}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:24px 20px 60px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border-radius:16px;padding:20px}
+section.wide{grid-column:1/-1}
+section h2{font-size:24px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.stat{display:flex;gap:16px;flex-wrap:wrap}
+.stat div{flex:1 1 110px}
+.stat b{display:block;font-weight:800;font-size:38px;color:var(--on);line-height:1.1}
+.stat span{font-size:14px;color:var(--mut)}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dcol{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.dcol.base{border-color:var(--on)}
+.dcol h3{font-size:18px;display:flex;justify-content:space-between;gap:6px}
+.dcol h3 em{font-style:normal;color:var(--acc)}
+.dcol .n{font-size:13px;color:var(--mut);margin:2px 0 6px}
+.grp{border-top:1px solid var(--line);padding:12px 0}
+.grp:first-of-type{border-top:0;padding-top:4px}
+.grp h3{font-size:18px;display:flex;justify-content:space-between;gap:8px}
+.grp h3 em{font-style:normal;color:var(--acc)}
+.grp p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--on);border-radius:3px}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.names span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px}
+.dcol .names span{background:var(--card)}
+.names span.drv{border-color:var(--on);font-weight:700}
+.names span.warn{border-color:var(--acc);color:var(--acc)}
+.empty{color:var(--mut);font-size:14px}
+.car{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.car h3{font-size:17px}
+.car p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.matrix td.num b{color:var(--on)}
+.memo{color:var(--mut);font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.scroll{overflow-x:auto}
+.banner{background:var(--onbg);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+#status{max-width:1240px;margin:12px auto 0;padding:0 20px}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="hin">
+    <div class="htop">
+      <div>
+        <h1>YonSki 2027 참여 현황</h1>
+        <p>모나용평리조트 · 누가 언제 오고, 어디서 자고, 어떻게 가고, 무엇을 하는지</p>
+      </div>
+      <a class="go" href="./" id="goSignup">참여 신청·수정하기 →</a>
+    </div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+  </div>
+  <svg viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 140 L0 95 L140 60 L230 80 L380 20 L470 55 L560 35 L700 90 L820 40 L930 70 L1050 30 L1200 75 L1200 140Z" fill="#2a5a8a"/>
+    <path d="M380 20 L420 38 L400 40 L430 50 L470 55 L380 30 L330 34Z M820 40 L860 58 L840 60 L880 66 L780 52Z M1050 30 L1100 52 L1080 54 L1120 60 L1000 46Z" fill="#fff" opacity=".85"/>
+    <path d="M0 140 L0 118 L200 100 L420 112 L640 92 L860 110 L1060 96 L1200 104 L1200 140Z" fill="var(--bg)"/>
+  </svg>
+</header>
+<div id="status"></div>
+<main id="main"></main>
+<script src="https://cdn.jsdelivr.net/npm/firebase@13.4.0/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@13.4.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+// 참여신청 페이지(index.html)와 같은 정의를 씁니다. 그쪽을 바꾸면 여기도 같이 바꿔 주세요.
+const TRIPS=[
+  {id:'t1',n:'1차',sat:'2027-01-16'},
+  {id:'t2',n:'2차',sat:'2027-01-23'},
+  {id:'t3',n:'3차',sat:'2027-02-20'}];
+const PLANS=[
+  {id:'sat',t:'토요일 당일',days:[0],nights:[]},
+  {id:'sun',t:'일요일 당일',days:[1],nights:[]},
+  {id:'n1',t:'1박 (토→일)',days:[0,1],nights:['sat']},
+  {id:'n2f',t:'2박 (금→일)',days:[-1,0,1],nights:['fri','sat']},
+  {id:'n2m',t:'2박 (토→월)',days:[0,1,2],nights:['sat','sun']}];
+const NIGHT={fri:-1,sat:0,sun:1};
+const TRANS=[{id:'car',t:'자차'},{id:'public',t:'대중교통·셔틀'},{id:'pool',t:'카풀'}];
+const BASEP=[{id:'ski',t:'스키/보드'},{id:'hike',t:'등산'},{id:'chill',t:'곤돌라+사우나+먹고놀기'}];
+const WD='일월화수목금토';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(trip,off)=>{const [y,m,d]=trip.sat.split('-').map(Number);const x=new Date(y,m-1,d+off);return `${x.getMonth()+1}/${x.getDate()}(${WD[x.getDay()]})`};
+const planOf=id=>PLANS.find(p=>p.id===id);
+const ko=(a,b)=>a.name.localeCompare(b.name,'ko');
+const chips=(arr,cls)=>arr.length?`<div class="names">${arr.map(x=>`<span class="${typeof cls==='function'?cls(x):cls||''}">${esc(x.name)}</span>`).join('')}</div>`:'<p class="empty">아직 없음</p>';
+const bar=(n,max)=>`<div class="bar"><i style="width:${max?n/max*100:0}%"></i></div>`;
+
+let cur='all', S=[], L=[], P=[], loaded=0;
+const DEMO=new URLSearchParams(location.search).has('demo');
+try{const h=location.hash.slice(1);if(h==='all'||TRIPS.some(t=>t.id===h))cur=h}catch(e){}
+const of=(a,id)=>a.filter(x=>x.trip===id);
+const progsOf=id=>BASEP.concat(of(P,id).map(p=>({id:p.id,t:p.name})));
+
+function summary(t){
+  const ss=of(S,t.id).sort(ko);
+  const stay=ss.filter(s=>(planOf(s.plan)?.nights||[]).length);
+  const byT=Object.fromEntries(TRANS.map(x=>[x.id,ss.filter(s=>s.transport===x.id)]));
+  const seats=byT.car.reduce((a,s)=>a+(+s.seats||0),0);
+  return {ss,stay,byT,seats};
+}
+
+function renderTabs(){
+  const all=S.length, people=new Set(S.map(s=>s.name)).size;
+  $('tabs').innerHTML=`<button role="tab" data-t="all" aria-selected="${cur==='all'}"><b>전체 요약</b><span>3회 · 신청 ${all}건 · ${people}명</span></button>`+
+  TRIPS.map(t=>`<button role="tab" data-t="${t.id}" aria-selected="${t.id===cur}"><b>${t.n} · ${day(t,0)}–${day(t,1)}</b><span>신청 ${of(S,t.id).length}명</span></button>`).join('');
+}
+
+function renderAllTrips(){
+  const sums=TRIPS.map(t=>({t,...summary(t)}));
+  const row=(label,f)=>`<tr><th scope="row">${label}</th>${sums.map(x=>`<td class="num">${f(x)}</td>`).join('')}</tr>`;
+  const nightRow=n=>row(`${{fri:'금',sat:'토',sun:'일'}[n]}요일 밤 숙박`,x=>x.ss.filter(s=>(planOf(s.plan)?.nights||[]).includes(n)).length);
+  const progNames=[...new Map(BASEP.map(p=>[p.t,p])).keys()];
+  const extra=[...new Set(P.map(p=>p.name))].filter(n=>!progNames.includes(n));
+  const progRow=name=>row(esc(name),x=>{const ids=progsOf(x.t.id).filter(p=>p.t===name).map(p=>p.id);return x.ss.filter(s=>(s.programs||[]).some(id=>ids.includes(id))).length});
+  // 회원별 참여 회차
+  const names=[...new Set(S.map(s=>s.name))].sort((a,b)=>a.localeCompare(b,'ko'));
+  const cell=(n,t)=>{const s=S.find(x=>x.trip===t.id&&x.name===n);return s?`${esc(planOf(s.plan)?.t||'참여')}`:''};
+  $('main').innerHTML=`
+  <section class="wide">
+    <h2>회차별 한눈에 보기</h2>
+    <p class="sub">숫자는 사람 수예요. 회차를 누르면 이름까지 볼 수 있어요.</p>
+    <div class="scroll"><table class="matrix">
+      <thead><tr><th></th>${sums.map(x=>`<th class="num">${x.t.n}<br><span class="memo">${day(x.t,0)}–${day(x.t,1)}</span></th>`).join('')}</tr></thead>
+      <tbody>
+        ${row('<b>신청</b>',x=>`<b>${x.ss.length}</b>`)}
+        ${row('숙박',x=>x.stay.length)}
+        ${row('당일치기',x=>x.ss.length-x.stay.length)}
+        ${nightRow('fri')}${nightRow('sat')}${nightRow('sun')}
+        ${TRANS.map(tr=>row(tr.t,x=>x.byT[tr.id].length)).join('')}
+        ${row('카풀 빈자리',x=>{const used=x.byT.pool.filter(s=>s.carpoolWith).length;return Math.max(0,x.seats-used)})}
+        ${progNames.concat(extra).map(progRow).join('')}
+      </tbody>
+    </table></div>
+  </section>
+  <section class="wide">
+    <h2>회원별 참여 회차</h2>
+    <p class="sub">${names.length}명이 한 번 이상 신청했어요.</p>
+    ${names.length?`<table class="stack"><thead><tr><th>이름</th>${TRIPS.map(t=>`<th>${t.n}</th>`).join('')}<th class="num">횟수</th></tr></thead><tbody>${names.map(n=>`<tr><td><b>${esc(n)}</b></td>${TRIPS.map(t=>`<td>${cell(n,t)}</td>`).join('')}<td class="num">${S.filter(s=>s.name===n).length}회</td></tr>`).join('')}</tbody></table>`:'<p class="empty">아직 신청한 사람이 없어요.</p>'}
+  </section>`;
+}
+
+function renderTrip(t){
+  const {ss,stay,byT,seats}=summary(t);
+  const ls=of(L,t.id);
+  const lname=id=>ls.find(l=>l.id===id)?.place;
+  // 날짜별
+  const dayCols=[-1,0,1,2].map(off=>{
+    const who=ss.filter(s=>(planOf(s.plan)?.days||[]).includes(off));
+    const nightKey=Object.keys(NIGHT).find(k=>NIGHT[k]===off);
+    const sleep=nightKey?ss.filter(s=>(planOf(s.plan)?.nights||[]).includes(nightKey)).length:0;
+    return `<div class="dcol ${off===0||off===1?'base':''}"><h3><span>${day(t,off)}</span><em>${who.length}명</em></h3>
+      <p class="n">${nightKey?`그날 밤 숙박 ${sleep}명`:'숙박 없음'}</p>${chips(who)}</div>`}).join('');
+  // 일정 유형
+  const planRows=PLANS.map(p=>{const who=ss.filter(s=>s.plan===p.id);
+    return `<div class="grp"><h3><span>${p.t}</span><em>${who.length}명</em></h3><p>${p.days.map(o=>day(t,o)).join(' → ')}</p>${bar(who.length,ss.length)}${chips(who)}</div>`}).join('');
+  // 교통
+  const pool=byT.pool;
+  const cars=byT.car.map(d=>{const riders=pool.filter(s=>s.carpoolWith===d.name);const left=(+d.seats||0)-riders.length;
+    return `<div class="car"><h3>${esc(d.name)} 차</h3><p>${d.from?esc(d.from)+' 출발 · ':''}같이 탈 자리 ${+d.seats||0}석 · ${left>=0?`남은 자리 ${left}`:`<b style="color:var(--acc)">${-left}명 초과</b>`}</p>${riders.length?chips(riders):'<p class="empty">아직 탄 사람 없음</p>'}</div>`}).join('');
+  const noDriver=pool.filter(s=>!s.carpoolWith||!byT.car.some(d=>d.name===s.carpoolWith));
+  // 숙소
+  const lodHtml=ls.map(l=>{const who=ss.filter(s=>Object.values(s.stay||{}).includes(l.id));const cap=+l.cap||0;
+    return `<div class="grp"><h3><span>${esc(l.place)}</span><em>${who.length}/${cap||'?'}명</em></h3><p>${(l.nights||[]).map(n=>day(t,NIGHT[n])+' 밤').join(', ')} · 예약 ${esc(l.booker)}${l.memo?' · '+esc(l.memo):''}</p>${cap?bar(Math.min(who.length,cap),cap):''}${chips(who)}</div>`}).join('');
+  const noLod=Object.keys(NIGHT).map(n=>{const who=ss.filter(s=>(planOf(s.plan)?.nights||[]).includes(n)&&!lname((s.stay||{})[n]));
+    return who.length?`<div class="grp"><h3><span>${day(t,NIGHT[n])} 밤 숙소 미정</span><em>${who.length}명</em></h3>${chips(who,'warn')}</div>`:''}).join('');
+  // 프로그램
+  const progHtml=progsOf(t.id).map(p=>{const who=ss.filter(s=>(s.programs||[]).includes(p.id));
+    return `<div class="grp"><h3><span>${esc(p.t)}</span><em>${who.length}명</em></h3>${bar(who.length,ss.length)}${chips(who)}</div>`}).join('');
+  const noProg=ss.filter(s=>!(s.programs||[]).length);
+  // 명단
+  const trTxt=s=>s.transport==='car'?`자차${s.seats?` (+${s.seats}석)`:''}`:s.transport==='pool'?`카풀${s.carpoolWith?' · '+esc(s.carpoolWith)+' 차':' · 미정'}`:s.transport==='public'?'대중교통·셔틀':'';
+  const pname=id=>progsOf(t.id).find(p=>p.id===id)?.t;
+
+  $('main').innerHTML=`
+  <section class="wide">
+    <h2>${t.n} 원정 · ${day(t,0)}–${day(t,1)}</h2>
+    <p class="sub">기본 토~일, 앞뒤로 금·월 연장 포함</p>
+    <div class="stat">
+      <div><b>${ss.length}</b><span>신청</span></div>
+      <div><b>${stay.length}</b><span>숙박</span></div>
+      <div><b>${ss.length-stay.length}</b><span>당일치기</span></div>
+      ${TRANS.map(x=>`<div><b>${byT[x.id].length}</b><span>${x.t}</span></div>`).join('')}
+    </div>
+  </section>
+  <section class="wide">
+    <h2>날짜별 참여자</h2>
+    <p class="sub">그날 리조트에 있는 사람. 파란 테두리가 기본 일정(토·일)이에요.</p>
+    <div class="days">${dayCols}</div>
+  </section>
+  <section>
+    <h2>일정 선택</h2>
+    <p class="sub">당일치기·1박·2박 선택별 인원</p>
+    ${planRows}
+  </section>
+  <section>
+    <h2>교통편</h2>
+    <p class="sub">자차 ${byT.car.length}대 · 같이 탈 자리 ${seats}석 · 대중교통·셔틀 ${byT.public.length}명 · 카풀 ${pool.length}명</p>
+    <div class="grp"><h3><span>대중교통·셔틀</span><em>${byT.public.length}명</em></h3>${chips(byT.public)}</div>
+    ${noDriver.length?`<div class="grp"><h3><span>카풀 차 미정</span><em>${noDriver.length}명</em></h3><p>아직 탈 차를 고르지 않았어요.</p>${chips(noDriver,'warn')}</div>`:''}
+    ${cars||'<p class="empty" style="margin-top:10px">아직 자차로 신청한 사람이 없어요.</p>'}
+  </section>
+  <section>
+    <h2>숙소</h2>
+    <p class="sub">숙박 ${stay.length}명 · 등록된 숙소 ${ls.length}곳</p>
+    ${lodHtml||'<p class="empty">아직 등록된 숙소가 없어요.</p>'}
+    ${noLod}
+  </section>
+  <section>
+    <h2>프로그램</h2>
+    <p class="sub">프로그램별 참여 인원과 이름</p>
+    ${progHtml}
+    ${noProg.length?`<div class="grp"><h3><span>프로그램 미선택</span><em>${noProg.length}명</em></h3>${chips(noProg,'warn')}</div>`:''}
+  </section>
+  <section class="wide">
+    <h2>신청자 명단</h2>
+    ${ss.length?`<table class="stack"><thead><tr><th>이름</th><th>일정</th><th>교통</th><th>숙소</th><th>프로그램</th><th>메모</th></tr></thead><tbody>${ss.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(planOf(s.plan)?.t||'')}</td><td>${trTxt(s)}</td><td>${esc([...new Set(Object.values(s.stay||{}).map(lname).filter(Boolean))].join(', '))}</td><td>${esc((s.programs||[]).map(pname).filter(Boolean).join(', '))}</td><td class="memo">${esc(s.memo)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">아직 신청한 사람이 없어요.</p>'}
+  </section>`;
+}
+
+function render(){
+  renderTabs();
+  const t=TRIPS.find(x=>x.id===cur);
+  t?renderTrip(t):renderAllTrips();
+  $('goSignup').href='./'+(t?'#'+t.id:'');
+}
+const status=(t,err)=>{$('status').innerHTML=t?`<div class="banner" style="${err?'color:var(--acc)':''}">${t}</div>`:''};
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;cur=b.dataset.t;try{history.replaceState(null,'','#'+cur)}catch(_){}render()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='all'||TRIPS.some(t=>t.id===h))&&h!==cur){cur=h;render()}});
+
+function demo(){
+  // 화면 확인용 예시 데이터 (?demo 주소에서만). 실제 저장소에는 쓰지 않아요.
+  const ppl=['김화정','이민수','박지은','최현우','정수아','강도윤','윤서연','임재훈','한예린','오세준','서다은','조민혁'];
+  const plans=['n1','n1','n2f','sat','n1','sun','n2m','n1','sat','n1','n2f','n1'];
+  const tr=['car','pool','car','public','pool','pool','car','public','pool','car','pool','public'];
+  L=[{id:'l1',trip:'t1',nights:['sat'],place:'그린피아콘도 32평',booker:'김화정',cap:8,memo:'1인 4만원'},{id:'l2',trip:'t1',nights:['fri','sat'],place:'타워콘도 25평',booker:'박지은',cap:5}];
+  P=[{id:'p1',trip:'t1',name:'야간스키'}];
+  S=[];
+  TRIPS.forEach((t,ti)=>ppl.forEach((n,i)=>{if((i+ti)%4===3&&ti)return;const plan=plans[(i+ti)%12],transport=tr[i];
+    const nights=planOf(plan).nights,stay={};if(t.id==='t1')nights.forEach(k=>{if(i%5!==4)stay[k]=k==='fri'?'l2':(i%2?'l1':'l2')});
+    S.push({id:'s'+ti+i,trip:t.id,name:n,plan,transport,seats:transport==='car'?3:0,from:transport==='car'?['잠실역','강남역','수원'][i%3]:'',
+      carpoolWith:transport==='pool'?(i===10?'':['김화정','박지은','윤서연','오세준'][i%4]):'',stay,
+      programs:[['ski'],['ski','chill'],['hike'],['ski','p1'],['chill'],[]][i%6],memo:i===3?'장비 렌탈 필요':''})}));
+  status('예시 데이터로 보는 화면이에요. 실제 신청 내용이 아닙니다.');render();
+}
+
+render();
+if(DEMO){demo()}else{
+status('신청 현황을 불러오는 중…');
+const timer=setTimeout(()=>{if(loaded<3)status('저장소 연결이 늦어지고 있어요. 잠시 뒤 새로고침해 주세요.',1)},10000);
+const sub=(col,set,bit)=>db.collection(col).onSnapshot(snap=>{set(snap.docs.map(d=>({id:d.id,...d.data()})));
+  if(!snap.metadata?.fromCache)loaded|=bit;
+  if(loaded>=3){clearTimeout(timer);status('')}
+  render()},err=>{clearTimeout(timer);status('데이터를 불러오지 못했어요: '+esc(err.message||err),1)});
+let db=null;
+(()=>{
+  const cfg=window.YONSKI_FIREBASE;
+  if(!window.firebase||!cfg||!cfg.projectId){clearTimeout(timer);status('저장소가 아직 설정되지 않았어요.',1);return}
+  try{firebase.initializeApp(cfg);db=firebase.firestore()}catch(e){clearTimeout(timer);status('저장소에 연결하지 못했어요: '+esc(e.message||e),1);return}
+  sub('signups',v=>S=v,1);sub('lodgings',v=>L=v,2);sub('programs',v=>P=v,0);
+})();
+}
+}
+</script>
+</body>
+</html>
