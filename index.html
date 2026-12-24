@@ -65,6 +65,7 @@ textarea{min-height:70px;resize:vertical}
 .msg.err{color:var(--acc)}
 .banner{background:var(--onbg);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:15px}
 .hide{display:none!important}
+.rent{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px;align-items:stretch}.rent select{width:auto;min-width:96px}
 .side{display:grid;gap:20px;align-content:start}
 .stat{display:flex;gap:16px;flex-wrap:wrap}
 .stat div{flex:1 1 90px}
@@ -159,6 +160,12 @@ th{color:var(--mut);font-weight:500}
       <div class="row" style="margin-top:10px">
         <input type="text" id="newProg" maxlength="30" placeholder="새 프로그램 이름 (예: 야간스키)">
         <button type="button" class="btn sec" id="addProg" style="flex:0 0 auto">프로그램 추가</button>
+      </div>
+      <div id="rentBox" class="hide">
+        <label class="f">스키/보드 렌탈</label>
+        <div class="rent"><label class="opt"><input type="checkbox" id="rgOn"><span>장비 렌탈 필요 (스키·보드)</span></label><select id="rgN" class="hide" aria-label="장비 렌탈 인원"></select></div>
+        <div class="rent"><label class="opt"><input type="checkbox" id="rwOn"><span>스키복 렌탈 필요</span></label><select id="rwN" class="hide" aria-label="스키복 렌탈 인원"></select></div>
+        <p class="note" id="rentNote"></p>
       </div>
 
       <label class="f" for="memo">메모</label>
@@ -260,9 +267,19 @@ function renderStatic(){
   $('trans').innerHTML=TRANS.map(x=>`<label class="opt"><input type="radio" name="tr" value="${x.id}" ${x.id===tr?'checked':''}><span>${x.t}</span></label>`).join('');
   $('lodNights').innerHTML=Object.keys(NIGHT).map(n=>`<label class="opt"><input type="checkbox" name="ln" value="${n}" ${n==='sat'?'checked':''}><span>${day(t,NIGHT[n])} 밤</span></label>`).join('');
 }
+const formN=()=>$('hasComp').checked?1+Math.max(1,+$('comp').value||1):1;
+function renderRent(){
+  const ski=!!document.querySelector('input[name=pg][value=ski]:checked'), n=formN();
+  $('rentBox').classList.toggle('hide',!ski);
+  for(const k of ['rg','rw']){const sel=$(k+'N'),v=Math.min(n,Math.max(1,+sel.value||n));
+    sel.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}명</option>`).join('');sel.value=String(v);
+    sel.classList.toggle('hide',!($(k+'On').checked&&n>1))}
+  $('rentNote').textContent=n>1?`함께 오는 ${n}명 중 렌탈이 필요한 인원을 골라 주세요.`:'';
+}
 function renderProgs(){
   const on=new Set([...document.querySelectorAll('input[name=pg]:checked')].map(i=>i.value));
   $('progs').innerHTML=progs().map(p=>`<label class="opt"><input type="checkbox" name="pg" value="${esc(p.id)}" ${on.has(p.id)?'checked':''}><span>${esc(p.t)}</span></label>`).join('');
+  renderRent();
 }
 function renderDyn(){
   const tr=document.querySelector('input[name=tr]:checked')?.value;
@@ -290,7 +307,7 @@ function renderSide(){
   $('stats').innerHTML=`<div><b>${tot}</b><span>총 인원</span></div><div><b>${stay}</b><span>숙박</span></div><div><b>${tot-stay}</b><span>당일치기</span></div><div><b>${cars}</b><span>자차</span></div>`;
   const ps=progs(), max=Math.max(1,tot);
   $('progList').innerHTML=ps.map(p=>{const who=ss.filter(s=>(s.programs||[]).includes(p.id));
-    return `<div class="prog"><h3><span>${esc(p.t)}</span><em>${N(who)}명</em></h3><div class="bar"><i style="width:${N(who)/max*100}%"></i></div><div class="names">${who.length?who.map(w=>`<span>${esc(lab(w))}</span>`).join(''):'<span class="empty" style="border:0;background:none">아직 없음</span>'}</div></div>`}).join('');
+    return `<div class="prog"><h3><span>${esc(p.t)}</span><em>${N(who)}명</em></h3>${p.id==='ski'?(()=>{const g=who.reduce((a,w)=>a+(+w.rentGear||0),0),r=who.reduce((a,w)=>a+(+w.rentWear||0),0);return g||r?`<p class="note" style="margin:2px 0 0">장비 렌탈 ${g}명 · 스키복 렌탈 ${r}명</p>`:''})():''}<div class="bar"><i style="width:${N(who)/max*100}%"></i></div><div class="names">${who.length?who.map(w=>`<span>${esc(lab(w))}</span>`).join(''):'<span class="empty" style="border:0;background:none">아직 없음</span>'}</div></div>`}).join('');
   const ls=mine(L);
   $('lodList').innerHTML=ls.length?ls.map(l=>{
     const who=ss.filter(s=>Object.values(s.stay||{}).includes(l.id));
@@ -310,9 +327,10 @@ function fill(s){
   $('nameNote').textContent=s?'저장된 신청을 불러왔어요. 고친 뒤 [수정 저장]을 눌러 주세요.':'이미 신청한 이름을 입력하면 저장된 내용을 불러와 수정할 수 있어요.';
   document.querySelectorAll('input[name=plan]').forEach(i=>i.checked=s?i.value===s.plan:false);
   document.querySelectorAll('input[name=tr]').forEach(i=>i.checked=s?i.value===s.transport:false);
-  $('seats').value=s?.seats??0;$('hasComp').checked=!!(+s?.comp);$('compBox').classList.toggle('hide',!(+s?.comp));$('comp').value=String(Math.min(6,Math.max(1,+s?.comp||1)));$('compNote').value=s?.compNote||'';$('from').value=s?.from||'';$('memo').value=s?.memo||'';
+  $('seats').value=s?.seats??0;$('hasComp').checked=!!(+s?.comp);$('compBox').classList.toggle('hide',!(+s?.comp));$('comp').value=String(Math.min(6,Math.max(1,+s?.comp||1)));$('compNote').value=s?.compNote||'';$('rgOn').checked=!!(+s?.rentGear);$('rwOn').checked=!!(+s?.rentWear);$('rgN').value=String(+s?.rentGear||1);$('rwN').value=String(+s?.rentWear||1);$('from').value=s?.from||'';$('memo').value=s?.memo||'';
   renderProgs();
   document.querySelectorAll('input[name=pg]').forEach(i=>i.checked=!!s&&(s.programs||[]).includes(i.value));
+  renderRent();$('rgN').value=String(+s?.rentGear||1);$('rwN').value=String(+s?.rentWear||1);renderRent();
   renderDyn();
   $('driver').value=s?.carpoolWith||'';
   if(s)document.querySelectorAll('#stays select').forEach(x=>x.value=(s.stay||{})[x.dataset.n]||'');
@@ -327,7 +345,7 @@ const msg=(id,t,err)=>{$(id).textContent=t;$(id).classList.toggle('err',!!err)};
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;cur=b.dataset.t;try{location.hash=cur}catch(_){}
   editId=null;renderStatic();renderAll();checkName();if(!editId)fill(null);msg('msg','')});
-$('form').addEventListener('change',e=>{if(e.target.name==='plan'||e.target.name==='tr')renderDyn();if(e.target.id==='hasComp')$('compBox').classList.toggle('hide',!e.target.checked)});
+$('form').addEventListener('change',e=>{if(e.target.name==='plan'||e.target.name==='tr')renderDyn();if(e.target.id==='hasComp')$('compBox').classList.toggle('hide',!e.target.checked);if((e.target.id==='rgOn'||e.target.id==='rwOn')&&e.target.checked){const n=formN(),sel=$(e.target.id.slice(0,2)+'N');sel.innerHTML=`<option value="${n}">${n}명</option>`;sel.value=String(n)}if(['pg'].includes(e.target.name)||['hasComp','comp','rgOn','rwOn'].includes(e.target.id))renderRent()});
 $('name').addEventListener('input',checkName);
 $('name').addEventListener('change',()=>{checkName();try{localStorage.setItem('yonski_name',$('name').value.trim())}catch(e){}});
 $('addProg').addEventListener('click',async()=>{
@@ -357,6 +375,8 @@ $('form').addEventListener('submit',async e=>{
     comp:$('hasComp').checked?Math.max(1,Math.min(6,+$('comp').value||1)):0,
     compNote:$('hasComp').checked?$('compNote').value.trim():'',
     memo:$('memo').value.trim(),at:Date.now()};
+  {const ski=doc.programs.includes('ski'),n=formN(),cnt=k=>ski&&$(k+'On').checked?(n>1?Math.min(n,Math.max(1,+$(k+'N').value||1)):1):0;
+   doc.rentGear=cnt('rg');doc.rentWear=cnt('rw');if(!doc.rentGear)delete doc.rentGear;if(!doc.rentWear)delete doc.rentWear}
   if(!doc.comp){delete doc.comp;delete doc.compNote}
   const id=editId||nid('s');
   $('save').disabled=true;

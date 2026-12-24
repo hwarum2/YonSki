@@ -104,6 +104,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .matrix th,.matrix td{padding:7px 4px}
 }
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+.rents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.rentg h4{margin:0 0 4px;font-size:14px}.rentg h4 em{font-style:normal;color:var(--acc)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -155,6 +156,10 @@ const day=(trip,off)=>{const [y,m,d]=trip.sat.split('-').map(Number);const x=new
 const planOf=id=>PLANS.find(p=>p.id===id);
 const hc=s=>1+(+s.comp||0), N=a=>a.reduce((n,s)=>n+hc(s),0);
 const lab=s=>s.name+((+s.comp||0)?` +${+s.comp}`:'');
+const isSki=s=>(s.programs||[]).includes('ski');
+const RENT=[['rentGear','장비 렌탈'],['rentWear','스키복 렌탈']];
+const rentSum=(a,k)=>a.filter(isSki).reduce((n,s)=>n+(+s[k]||0),0);
+const rentTxt=s=>isSki(s)?RENT.filter(([k])=>+s[k]).map(([k,t])=>`${t} ${+s[k]}`).join(', '):'';
 const ko=(a,b)=>a.name.localeCompare(b.name,'ko');
 const chips=(arr,cls)=>arr.length?`<div class="names">${arr.map(x=>`<span class="${typeof cls==='function'?cls(x):cls||''}">${esc(lab(x))}</span>`).join('')}</div>`:'<p class="empty">아직 없음</p>';
 const bar=(n,max)=>`<div class="bar"><i style="width:${max?n/max*100:0}%"></i></div>`;
@@ -203,6 +208,7 @@ function renderAllTrips(){
         ${TRANS.map(tr=>row(tr.t,x=>tr.id==='car'?x.byT.car.length+'대':N(x.byT[tr.id]))).join('')}
         ${row('카풀 빈자리',x=>{const used=N(x.byT.pool.filter(s=>s.carpoolWith));return Math.max(0,x.seats-used)})}
         ${progNames.concat(extra).map(progRow).join('')}
+        ${RENT.map(([k,t])=>row(`└ ${t}`,x=>rentSum(x.ss,k))).join('')}
       </tbody>
     </table></div>
   </section>
@@ -241,7 +247,8 @@ function renderTrip(t){
     return who.length?`<div class="grp"><h3><span>${day(t,NIGHT[n])} 밤 숙소 미정</span><em>${N(who)}명</em></h3>${chips(who,'warn')}</div>`:''}).join('');
   // 프로그램
   const progHtml=progsOf(t.id).map(p=>{const who=ss.filter(s=>(s.programs||[]).includes(p.id));
-    return `<div class="grp"><h3><span>${esc(p.t)}</span><em>${N(who)}명</em></h3>${bar(N(who),N(ss))}${chips(who)}</div>`}).join('');
+    const rent=p.id!=='ski'?'':RENT.map(([k,t])=>{const rs=who.filter(s=>+s[k]);return `<div class="rentg"><h4>${t} <em>${rentSum(rs,k)}명</em></h4>${rs.length?`<div class="names">${rs.map(s=>`<span>${esc(s.name)}${(+s[k])>1?' '+(+s[k])+'명':''}</span>`).join('')}</div>`:'<p class="empty">없음</p>'}</div>`}).join('');
+    return `<div class="grp"><h3><span>${esc(p.t)}</span><em>${N(who)}명</em></h3>${bar(N(who),N(ss))}${chips(who)}${rent?`<div class="rents">${rent}</div>`:''}</div>`}).join('');
   const noProg=ss.filter(s=>!(s.programs||[]).length);
   // 명단
   const trTxt=s=>s.transport==='car'?`자차${s.seats?` (+${s.seats}석)`:''}`:s.transport==='pool'?`카풀${s.carpoolWith?' · '+esc(s.carpoolWith)+' 차':' · 미정'}`:s.transport==='public'?'대중교통·셔틀':'';
@@ -289,7 +296,7 @@ function renderTrip(t){
   </section>
   <section class="wide">
     <h2>신청자 명단</h2>
-    ${ss.length?`<table class="stack"><thead><tr><th>이름</th><th>일정</th><th>교통</th><th>숙소</th><th>프로그램</th><th>메모</th></tr></thead><tbody>${ss.map(s=>`<tr><td><b>${esc(s.name)}</b>${(+s.comp||0)?` +${+s.comp}${s.compNote?' ('+esc(s.compNote)+')':''}`:''}</td><td>${esc(planOf(s.plan)?.t||'')}</td><td>${trTxt(s)}</td><td>${esc([...new Set(Object.values(s.stay||{}).map(lname).filter(Boolean))].join(', '))}</td><td>${esc((s.programs||[]).map(pname).filter(Boolean).join(', '))}</td><td class="memo">${esc(s.memo)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">아직 신청한 사람이 없어요.</p>'}
+    ${ss.length?`<table class="stack"><thead><tr><th>이름</th><th>일정</th><th>교통</th><th>숙소</th><th>프로그램</th><th>메모</th></tr></thead><tbody>${ss.map(s=>`<tr><td><b>${esc(s.name)}</b>${(+s.comp||0)?` +${+s.comp}${s.compNote?' ('+esc(s.compNote)+')':''}`:''}</td><td>${esc(planOf(s.plan)?.t||'')}</td><td>${trTxt(s)}</td><td>${esc([...new Set(Object.values(s.stay||{}).map(lname).filter(Boolean))].join(', '))}</td><td>${esc((s.programs||[]).map(pname).filter(Boolean).join(', '))}${rentTxt(s)?`<br><span class="memo">${esc(rentTxt(s))}</span>`:''}</td><td class="memo">${esc(s.memo)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">아직 신청한 사람이 없어요.</p>'}
   </section>`;
 }
 
@@ -316,7 +323,7 @@ function demo(){
     const nights=planOf(plan).nights,stay={};if(t.id==='t1')nights.forEach(k=>{if(i%5!==4)stay[k]=k==='fri'?'l2':(i%2?'l1':'l2')});
     S.push({id:'s'+ti+i,trip:t.id,name:n,plan,transport,seats:transport==='car'?3:0,from:transport==='car'?['잠실역','강남역','수원'][i%3]:'',
       carpoolWith:transport==='pool'?(i===10?'':['김화정','박지은','윤서연','오세준'][i%4]):'',stay,
-      programs:[['ski'],['ski','chill'],['hike'],['ski','p1'],['chill'],[]][i%6],memo:i===3?'장비 렌탈 필요':'',comp:i===2?2:i===6?1:0,compNote:i===2?'자녀 2':i===6?'배우자':''})}));
+      programs:[['ski'],['ski','chill'],['hike'],['ski','p1'],['chill'],[]][i%6],memo:'',rentGear:[0,1,2,0,1,0][i%6]&&[['ski'],['ski','chill'],['hike'],['ski','p1'],['chill'],[]][i%6].includes('ski')?Math.min(1+(i===2?2:i===6?1:0),[0,1,2,0,1,0][i%6]):0,rentWear:i===1||i===7?1:0,comp:i===2?2:i===6?1:0,compNote:i===2?'자녀 2':i===6?'배우자':''})}));
   status('예시 데이터로 보는 화면이에요. 실제 신청 내용이 아닙니다.');render();
 }
 
